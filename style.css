@@ -1,0 +1,105 @@
+:root {
+  --fond: #ffffff;
+  --texte: #111113;
+  --texte-secondaire: #6b6b73;
+  --texte-discret: #9a9aa2;
+  --ligne: #e6e6e9;
+
+  --selection: #EBEAED;
+  --arrondi: 8px;
+
+  --accent: #ED4B00;              /* erreurs seulement */
+
+  --seance-faite: #02066F;
+  --seance-prevue: #B3B4D4;
+
+  --barre-volume: #02066F;
+  --barre-charge: #6A5AE0;
+
+  /* Points, de la charge la plus faible à la plus forte */
+  --charge-1: #B3B4D4;
+  --charge-2: #797BB3;
+  --charge-3: #3A3D8F;
+  --charge-4: #02066F;
+
+  --police: -apple-system, BlinkMacSystemFont, "Segoe UI", "Inter", system-ui, sans-serif;
+  --marge-cote: clamp(1.25rem, 4vw, 4.5rem);
+}
+
+/* -- Base -- */
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  padding: 2rem var(--marge-cote);
+  background: var(--fond);
+  color: var(--texte);
+  font: 15px/1.5 var(--police);
+  font-variant-numeric: tabular-nums;
+}
+
+button {
+  padding: .35rem 0;
+  border: 0;
+  background: none;
+  color: var(--texte-secondaire);
+  font: inherit;
+  cursor: pointer;
+}
+button:hover { color: var(--texte); }
+button:disabled { color: var(--texte-discret); cursor: default; }
+
+:is(a, button):focus-visible {
+  outline: 2px solid var(--texte);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+/* -- Navigation -- */
+.entete {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 1.25rem;
+  margin-bottom: 3rem;
+}
+.nav { display: flex; gap: 1.25rem; }
+.nav a {
+  padding: .35rem 0;
+  color: var(--texte-secondaire);
+  text-decoration: none;
+}
+.nav a:hover { color: var(--texte); }
+.nav a[aria-current="page"] { color: var(--texte); font-weight: 600; }
+#se-deconnecter { margin-left: auto; }
+
+.vide { margin: 0; color: var(--texte-discret); }
+
+/* -- Connexion -- */
+.connexion { max-width: 18rem; margin: 22vh auto 0; }
+.connexion label {
+  display: block;
+  color: var(--texte-secondaire);
+  font-size: .85rem;
+}
+.connexion input {
+  width: 100%;
+  margin-bottom: 1.5rem;
+  padding: .35rem 0;
+  border: 0;
+  border-bottom: 1px solid var(--ligne);
+  border-radius: 0;
+  outline: 0;
+  background: none;
+  color: var(--texte);
+  font: inherit;
+}
+.connexion input:focus { border-bottom-color: var(--texte); }
+.erreur { margin: 0 0 1rem; color: var(--accent); }
+.erreur:empty { display: none; }
+
+/* En dessous de 16 px, iOS zoome sur le champ touché */
+@media (hover: none) {
+  .connexion input { font-size: 16px; }
+}

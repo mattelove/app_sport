@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sport</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.js"
+          integrity="sha384-Rj26LVGvoeRVR6+mwQmFfcR3QOBEwT+ZmuCWpuiqeTzJpCs0ER4ITAWGb4Hiy3Ok"
+          crossorigin="anonymous"></script>
+  <script defer src="js/config.js"></script>
+  <script defer src="js/navigation.js"></script>
+  <script defer src="js/auth.js"></script>
+</head>
+<body>
+  <!-- Les deux blocs restent masqués tant que la connexion n'est pas vérifiée (js/auth.js). -->
+
+  <main id="connexion" class="connexion" hidden>
+    <form id="form-connexion" method="post">
+      <label for="email">E-mail</label>
+      <input id="email" type="email" autocomplete="username" required>
+      <label for="mot-de-passe">Mot de passe</label>
+      <input id="mot-de-passe" type="password" autocomplete="current-password" required>
+      <p id="erreur" class="erreur" role="alert"></p>
+      <button id="se-connecter" type="submit">Se connecter</button>
+    </form>
+  </main>
+
+  <div id="app" hidden>
+    <header class="entete">
+      <nav class="nav" aria-label="Pages">
+        <a href="#exercices">Exercices</a>
+        <a href="#seances">Séances</a>
+        <a href="#calendrier">Calendrier</a>
+      </nav>
+      <button id="se-deconnecter" type="button">Se déconnecter</button>
+    </header>
+    <main>
+      <section id="page-exercices" aria-label="Exercices" hidden>
+        <p class="vide">Aucun exercice pour l'instant.</p>
+      </section>
+      <section id="page-seances" aria-label="Séances" hidden>
+        <p class="vide">Aucune séance pour l'instant.</p>
+      </section>
+      <section id="page-calendrier" aria-label="Calendrier" hidden>
+        <p class="vide">Rien au calendrier pour l'instant.</p>
+      </section>
+    </main>
+  </div>
+
+  <noscript>Cette app a besoin de JavaScript.</noscript>
+</body>
+</html>
