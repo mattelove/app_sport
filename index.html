@@ -10,6 +10,11 @@
           integrity="sha384-Rj26LVGvoeRVR6+mwQmFfcR3QOBEwT+ZmuCWpuiqeTzJpCs0ER4ITAWGb4Hiy3Ok"
           crossorigin="anonymous"></script>
   <script defer src="js/config.js"></script>
+  <script defer src="js/calculs.js"></script>
+  <script defer src="js/demo.js"></script>
+  <script defer src="js/donnees.js"></script>
+  <script defer src="js/panneau.js"></script>
+  <script defer src="js/seances.js"></script>
   <script defer src="js/navigation.js"></script>
   <script defer src="js/auth.js"></script>
 </head>
@@ -36,17 +41,28 @@
       </nav>
       <button id="se-deconnecter" type="button">Se déconnecter</button>
     </header>
-    <main>
-      <section id="page-exercices" aria-label="Exercices" hidden>
-        <p class="vide">Aucun exercice pour l'instant.</p>
-      </section>
-      <section id="page-seances" aria-label="Séances" hidden>
-        <p class="vide">Aucune séance pour l'instant.</p>
-      </section>
-      <section id="page-calendrier" aria-label="Calendrier" hidden>
-        <p class="vide">Rien au calendrier pour l'instant.</p>
-      </section>
-    </main>
+    <div class="corps">
+      <main class="pages">
+        <section id="page-exercices" aria-label="Exercices" hidden>
+          <p class="vide">Aucun exercice pour l'instant.</p>
+        </section>
+        <section id="page-seances" aria-label="Séances" hidden>
+          <p id="seances-etat" class="vide" role="status"></p>
+          <div id="seances-erreur" hidden>
+            <p id="seances-erreur-texte" class="erreur" role="alert"></p>
+            <button id="seances-reessayer" type="button">Réessayer</button>
+          </div>
+          <ul id="seances-liste" class="seances"></ul>
+        </section>
+        <section id="page-calendrier" aria-label="Calendrier" hidden>
+          <p class="vide">Rien au calendrier pour l'instant.</p>
+        </section>
+      </main>
+      <aside id="panneau" class="panneau" tabindex="-1" hidden>
+        <button id="panneau-fermer" class="panneau-fermer" type="button" aria-label="Fermer">×</button>
+        <div id="panneau-contenu"></div>
+      </aside>
+    </div>
   </div>
 
   <noscript>Cette app a besoin de JavaScript.</noscript>

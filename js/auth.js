@@ -22,13 +22,42 @@ function messageErreur(error) {
   return 'Connexion impossible pour le moment. Réessayez plus tard.';
 }
 
+// Les séances se chargent une fois par connexion, et s'effacent à la déconnexion.
+// Supabase prévient aussi au renouvellement de session et au retour sur l'onglet : même utilisateur, rien à faire.
+let utilisateur = null;
+
+function suivreUtilisateur(client, session) {
+  const nouveau = session?.user.id ?? null;
+  if (nouveau === utilisateur) return;
+  utilisateur = nouveau;
+  viderSeances();
+  // Hors de onAuthStateChange : un appel à Supabase à l'intérieur peut bloquer la connexion.
+  if (nouveau) {
+    setTimeout(() => {
+      if (utilisateur === nouveau) chargerSeances(client);
+    });
+  }
+}
+
+function demarrerDemo() {
+  const mention = document.createElement('span');
+  mention.className = 'demo';
+  mention.textContent = 'Démo';
+  document.getElementById('se-deconnecter').replaceWith(mention);
+  blocApp.hidden = false;
+  chargerSeances(null);
+}
+
 function demarrer() {
   const client = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
     auth: { storageKey: CLE_SESSION },
   });
 
   // Appelé au chargement, puis à chaque connexion ou déconnexion, même depuis un autre onglet.
-  client.auth.onAuthStateChange((evenement, session) => afficher(session));
+  client.auth.onAuthStateChange((evenement, session) => {
+    afficher(session);
+    suivreUtilisateur(client, session);
+  });
 
   // Session à renouveler mais serveur muet : on le dit, plutôt que de laisser l'écran blanc.
   setTimeout(() => {
@@ -64,7 +93,9 @@ function demarrer() {
   });
 }
 
-if (window.supabase) {
+if (MODE_DEMO) {
+  demarrerDemo();
+} else if (window.supabase) {
   demarrer();
 } else {
   // La bibliothèque n'a pas pu être chargée.

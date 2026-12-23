@@ -9,7 +9,12 @@ Données et connexion : Supabase.
 - `index.html` : la page unique (connexion, navigation, pages)
 - `style.css` : tout le style, valeurs en variables CSS
 - `js/config.js` : URL et clé publishable de Supabase (publiques)
-- `js/auth.js` : connexion, déconnexion, messages d'erreur
+- `js/calculs.js` : charges, regroupements, minutes d'EMOM, formats des nombres et des dates
+- `js/demo.js` : séances inventées du mode démo
+- `js/donnees.js` : lecture des séances, dans la base ou dans la démo
+- `js/panneau.js` : panneau latéral, commun à toutes les pages
+- `js/seances.js` : liste des séances et détail d'une séance
+- `js/auth.js` : connexion, déconnexion, messages d'erreur, démarrage de l'app
 - `js/navigation.js` : pages et adresses `#exercices`, `#seances`, `#calendrier`
 - `supabase/schema.sql` : structure et sécurité de la base, à coller dans l'éditeur SQL de Supabase ; peut être relancé sans perte
 
@@ -24,5 +29,7 @@ Données et connexion : Supabase.
 
 ## À savoir
 
+- Mode démo : `?demo=1` affiche des données inventées, sans connexion ni appel à Supabase. S'en servir pour vérifier l'affichage.
+- EMOM : 1 série = 1 minute. Dans un superset en EMOM, les exercices alternent d'une minute à l'autre.
 - Chemins relatifs partout : l'app est servie depuis `/app_sport/`.
 - `user_id` se remplit seul pour un utilisateur connecté. Depuis l'éditeur SQL ou avec une clé secrète, il faut l'indiquer.
