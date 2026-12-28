@@ -86,7 +86,7 @@ button:disabled { color: var(--texte-discret); cursor: default; }
 
 .vide { margin: 0; color: var(--texte-discret); }
 
-/* -- Liste des séances -- */
+/* -- Liste des séances ou des exercices -- */
 .seances {
   margin: -.75rem -.75rem 0;      /* le texte reste aligné sur la navigation */
   padding: 0;
@@ -139,6 +139,7 @@ button:disabled { color: var(--texte-discret); cursor: default; }
 .panneau-fermer {
   position: sticky;
   top: 0;
+  z-index: 2;                     /* au-dessus des graphiques et de leur bulle */
   float: right;
   width: 2rem;
   margin: -.25rem -.5rem 0 1rem;
@@ -176,6 +177,80 @@ button:disabled { color: var(--texte-discret); cursor: default; }
 .superset { padding-left: 1rem; border-left: 2px solid var(--ligne); }
 .superset .exercice { margin-top: 1.25rem; }
 .superset .mention + .exercice { margin-top: .5rem; }
+
+/* -- Historique d'un exercice -- */
+.retour { display: block; margin: -.35rem 0 .75rem; text-align: left; }
+.detail .passages {
+  margin: 1rem -.75rem 0;
+  list-style: none;
+  container-type: inline-size;
+}
+.passages li + li { border-top: 1px solid var(--ligne); }
+.passage {
+  display: grid;
+  grid-template: "date series charge" / 6.25rem 1fr auto;
+  gap: 0 1rem;
+  width: 100%;
+  padding: .5rem .75rem;
+  color: var(--texte);
+  text-align: left;
+}
+.passage:hover { color: var(--texte); background: var(--selection); }
+.passage:focus-visible { outline-offset: -2px; }
+.passage:is(:hover, :focus-visible) { border-radius: var(--arrondi); }
+.passage-date { grid-area: date; color: var(--texte-secondaire); }
+.passage-series { grid-area: series; }
+.passage-charge { grid-area: charge; text-align: right; white-space: nowrap; }
+
+/* Panneau étroit : les séries passent sous la date */
+@container (max-width: 28rem) {
+  .passage { grid-template: "date charge" "series series" / 1fr auto; }
+}
+
+/* -- Graphiques -- */
+.detail .graphique { margin-top: 2.5rem; }
+.legende {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1rem;
+  color: var(--texte-secondaire);
+  font-size: .8rem;
+}
+.detail .legende { margin-bottom: .75rem; }
+.legende > span { display: flex; align-items: center; gap: .35rem; }
+.pastille { width: .6rem; height: .6rem; border-radius: 50%; }
+
+.dessin { position: relative; }
+.dessin:focus { outline: 0; }
+.dessin:focus-visible { outline: 2px solid var(--texte); outline-offset: 6px; border-radius: 2px; }
+.dessin svg { display: block; max-width: 100%; }
+.dessin text { fill: var(--texte-secondaire); font-size: 12px; }
+.dessin line { stroke: var(--ligne); }
+.colonne { fill: none; }
+.colonne.vise { fill: var(--selection); }
+.jour { fill: var(--ligne); }
+.jour-fait { fill: var(--seance-faite); }
+:is(circle.marque, .jour) { stroke: var(--fond); stroke-width: 1.5; }
+circle.marque.vise { stroke: var(--texte); }
+.survol .marque:not(.vise) { opacity: .35; }
+
+.bulle {
+  position: absolute;
+  z-index: 1;
+  width: max-content;
+  max-width: min(100%, 20rem);
+  padding: .5rem .75rem;
+  border: 1px solid var(--ligne);
+  border-radius: var(--arrondi);
+  background: var(--fond);
+  font-size: .85rem;
+  pointer-events: none;
+}
+.bulle:empty { visibility: hidden; }
+.bulle p { font-weight: 600; }
+.bulle dl { display: grid; grid-template-columns: auto auto; gap: 0 1rem; margin: 0; }
+.bulle dt { color: var(--texte-secondaire); }
+.bulle dd { margin: 0; text-align: right; }
 
 /* -- Connexion -- */
 .connexion { max-width: 20.5rem; margin: 0 auto; padding: calc(22vh + 2rem) 1.25rem 2rem; }

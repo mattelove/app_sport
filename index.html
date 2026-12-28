@@ -15,6 +15,8 @@
   <script defer src="js/donnees.js"></script>
   <script defer src="js/panneau.js"></script>
   <script defer src="js/seances.js"></script>
+  <script defer src="js/graphiques.js"></script>
+  <script defer src="js/exercices.js"></script>
   <script defer src="js/navigation.js"></script>
   <script defer src="js/auth.js"></script>
 </head>
@@ -44,15 +46,20 @@
     <div class="corps">
       <main class="pages">
         <section id="page-exercices" aria-label="Exercices" hidden>
-          <p class="vide">Aucun exercice pour l'instant.</p>
+          <p class="vide etat" role="status"></p>
+          <div class="echec" hidden>
+            <p class="erreur" role="alert"></p>
+            <button class="reessayer" type="button">Réessayer</button>
+          </div>
+          <ul class="seances"></ul>
         </section>
         <section id="page-seances" aria-label="Séances" hidden>
-          <p id="seances-etat" class="vide" role="status"></p>
-          <div id="seances-erreur" hidden>
-            <p id="seances-erreur-texte" class="erreur" role="alert"></p>
-            <button id="seances-reessayer" type="button">Réessayer</button>
+          <p class="vide etat" role="status"></p>
+          <div class="echec" hidden>
+            <p class="erreur" role="alert"></p>
+            <button class="reessayer" type="button">Réessayer</button>
           </div>
-          <ul id="seances-liste" class="seances"></ul>
+          <ul class="seances"></ul>
         </section>
         <section id="page-calendrier" aria-label="Calendrier" hidden>
           <p class="vide">Rien au calendrier pour l'instant.</p>

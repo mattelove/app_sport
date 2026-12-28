@@ -14,6 +14,8 @@ function creerSeancesDemo() {
   const rowing = exercice('Rowing');
   const gainage = exercice('Gainage', 'secondes');
   const suspension = exercice('Suspension à la barre', 'secondes');
+  const curl = exercice('Curl');
+  const fentes = exercice('Fentes');
 
   // blocs : [nombre de séries, reps ou secondes, poids]
   const faire = (exercises, blocs, options = {}) => ({
@@ -29,13 +31,7 @@ function creerSeancesDemo() {
       }))),
   });
 
-  const jourIlYA = (jours) => {
-    const date = new Date();
-    date.setHours(12, 0, 0, 0);
-    date.setDate(date.getDate() - jours);
-    const deuxChiffres = (n) => String(n).padStart(2, '0');
-    return `${date.getFullYear()}-${deuxChiffres(date.getMonth() + 1)}-${deuxChiffres(date.getDate())}`;
-  };
+  const jourIlYA = (jours) => ajouterJours(jourActuel(), -jours);
 
   const seance = (jours, name, exercices, options = {}) => {
     const date = jourIlYA(jours);
@@ -135,5 +131,15 @@ function creerSeancesDemo() {
       faire(traction, [[5, 5, 5]]),
       faire(dips, [[4, 8, 5]]),
     ]),
+
+    // Curl : deux fois dans la même séance, puis deux séances aux totaux identiques.
+    seance(12, 'Bras', [
+      faire(curl, [[3, 10, 12]]),
+      faire(curl, [[2, 12, 8]], { note: 'Pour finir, plus léger.' }),
+    ]),
+    seance(23, 'Bras', [faire(curl, [[3, 10, 10]])]),
+    seance(37, 'Bras', [faire(curl, [[3, 10, 10]])]),
+    // Fentes : une seule fois, hors des 12 dernières semaines.
+    seance(100, 'Jambes', [faire(fentes, [[3, 12, 16]])]),
   ];
 }

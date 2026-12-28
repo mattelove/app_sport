@@ -1,12 +1,4 @@
 // Page Séances : la liste, et le détail d'une séance dans le panneau.
-const etatSeances = document.getElementById('seances-etat');
-const listeSeances = document.getElementById('seances-liste');
-const blocErreurSeances = document.getElementById('seances-erreur');
-const texteErreurSeances = document.getElementById('seances-erreur-texte');
-
-let clientSeances = null;
-let chargementSeances = 0; // Numéro du dernier chargement : une réponse plus ancienne est ignorée.
-
 // Les textes de la base passent toujours par textContent, jamais par du HTML.
 function creer(balise, classe, texte) {
   const element = document.createElement(balise);
@@ -15,43 +7,7 @@ function creer(balise, classe, texte) {
   return element;
 }
 
-// -- Chargement -------------------------------------------------------------
-
-async function chargerSeances(client) {
-  viderSeances();
-  clientSeances = client;
-  const numero = chargementSeances;
-  etatSeances.textContent = 'Chargement…';
-  try {
-    const seances = await lireSeancesFaites(client);
-    if (numero !== chargementSeances) return;
-    etatSeances.textContent = seances.length ? '' : 'Aucune séance pour l’instant.';
-    listeSeances.replaceChildren(...seances.map(creerLigneSeance));
-  } catch (error) {
-    if (numero !== chargementSeances) return;
-    console.warn('Chargement des séances impossible :', error.message);
-    etatSeances.textContent = '';
-    texteErreurSeances.textContent = error.injoignable
-      ? SERVEUR_INJOIGNABLE
-      : 'Impossible de charger les séances pour le moment.';
-    blocErreurSeances.hidden = false;
-  }
-}
-
-// Efface tout, à l'écran comme en mémoire (les séances ne sont gardées que par les lignes de la liste).
-function viderSeances() {
-  chargementSeances++;
-  clientSeances = null;
-  fermerPanneau();
-  listeSeances.replaceChildren();
-  etatSeances.textContent = '';
-  texteErreurSeances.textContent = '';
-  blocErreurSeances.hidden = true;
-}
-
-document.getElementById('seances-reessayer').addEventListener('click', () => {
-  chargerSeances(clientSeances);
-});
+brancherPage('page-seances', 'Aucune séance pour l’instant.', (seances) => seances.map(creerLigneSeance));
 
 // -- Liste ------------------------------------------------------------------
 

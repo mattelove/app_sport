@@ -28,6 +28,139 @@ function chargeSeance(seance) {
   return seance.session_exercises.reduce((total, ex) => total + bilanExercice(ex).charge, 0);
 }
 
+// -- Exercices --------------------------------------------------------------
+
+// [{ id, name, measure, passages: [{ seance, sets, bilan }] }], du plus récent au plus ancien.
+// Un passage = une séance : si l'exercice y apparaît deux fois, ses séries s'additionnent.
+// seances : les plus récentes en premier.
+function regrouperParExercice(seances) {
+  const exercices = new Map();
+  for (const seance of seances) {
+    for (const { exercises, sets } of seance.session_exercises) {
+      if (!exercices.has(exercises.id)) exercices.set(exercises.id, { ...exercises, passages: [] });
+      const { passages } = exercices.get(exercises.id);
+      if (passages.at(-1)?.seance !== seance) passages.push({ seance, sets: [] });
+      passages.at(-1).sets.push(...sets);
+    }
+  }
+  for (const { passages } of exercices.values()) {
+    for (const passage of passages) passage.bilan = bilanExercice(passage);
+  }
+  const derniere = (exercice) => exercice.passages[0].seance.date;
+  return [...exercices.values()].sort((a, b) =>
+    comparer(derniere(b), derniere(a)) || a.name.localeCompare(b.name, 'fr'));
+}
+
+const avecSeries = (passage) => passage.sets.length > 0;
+
+// Points du nuage : [{ quantite, charge, moyenne, niveau, passages }], de gauche à droite.
+// Les séances aux mêmes totaux partagent un point. niveau : 1 (charge faible) à 4 (forte).
+function pointsNuage(passages) {
+  const points = new Map();
+  for (const passage of passages.filter(avecSeries)) {
+    const { quantite, charge, moyenne } = passage.bilan;
+    const cle = `${quantite} ${charge.toFixed(6)}`;
+    if (!points.has(cle)) points.set(cle, { quantite, charge, moyenne, passages: [] });
+    points.get(cle).passages.push(passage);
+  }
+  const liste = [...points.values()].sort((a, b) => a.quantite - b.quantite || a.charge - b.charge);
+  const [min, max] = etendue(liste.map((point) => point.moyenne));
+  for (const point of liste) point.niveau = niveauCharge(point.moyenne, min, max);
+  return liste;
+}
+
+function etendue(nombres) {
+  return [Math.min(...nombres), Math.max(...nombres)];
+}
+
+// Écart entre min et max coupé en 4 parts égales.
+const PRECISION = 1e-9; // Pour les arrondis des nombres à virgule.
+function niveauCharge(moyenne, min, max) {
+  if (max - min < PRECISION) return max > 0 ? 4 : 1;
+  return Math.min(4, 1 + Math.floor(((moyenne - min) / (max - min)) * 4 + PRECISION));
+}
+
+// -- Graduations ------------------------------------------------------------
+
+// Plus petit pas rond (1, 2, 2,5, 5, 10…) au moins égal à minimum. entier : pas de demi-rep.
+function pasRond(minimum, entier) {
+  if (entier && minimum <= 1) return 1;
+  const puissance = 10 ** Math.floor(Math.log10(minimum));
+  const multiple = [1, 2, 2.5, 5, 10].find((m) =>
+    m * puissance >= minimum - PRECISION && !(entier && !Number.isInteger(m * puissance)));
+  return multiple * puissance;
+}
+
+// Graduations rondes qui entourent les valeurs, jamais négatives.
+function graduations(min, max, entier) {
+  if (max === 0) return [0];
+  if (max - min < PRECISION) {
+    const marge = Math.max(1, max * 0.1);
+    min -= marge;
+    max += marge;
+  }
+  min = Math.max(0, min);
+  const pas = pasRond((max - min) / 4, entier);
+  const premiere = Math.floor(min / pas + PRECISION);
+  const derniere = Math.ceil(max / pas - PRECISION);
+  return Array.from({ length: derniere - premiere + 1 }, (_, i) => nettoyer((premiere + i) * pas));
+}
+
+// 0 et trois graduations : deux axes ainsi gradués ont leurs repères à la même hauteur.
+function graduationsDepuisZero(max, entier) {
+  const pas = pasRond((max || 1) / 3, entier);
+  return [0, 1, 2, 3].map((i) => nettoyer(i * pas));
+}
+
+// 0,30000000000000004 → 0,3
+function nettoyer(nombre) {
+  return Number(nombre.toPrecision(12));
+}
+
+// -- Semaines ---------------------------------------------------------------
+
+function jourActuel() {
+  return ecrireJour(new Date());
+}
+
+// Compte en jours de calendrier, pas en heures : juste aussi aux changements d'heure.
+function ajouterJours(jour, nombre) {
+  const date = lireJour(jour);
+  date.setDate(date.getDate() + nombre);
+  return ecrireJour(date);
+}
+
+function lundiDe(jour) {
+  return ajouterJours(jour, -((lireJour(jour).getDay() + 6) % 7));
+}
+
+// Les dernières semaines, celle d'aujourd'hui comprise, la plus ancienne en premier.
+// Une semaine = ses 7 jours, du lundi au dimanche : ['2026-12-21', …, '2026-12-27']
+function dernieresSemaines(nombre, aujourdhui = jourActuel()) {
+  const lundi = lundiDe(aujourdhui);
+  return Array.from({ length: nombre }, (_, i) =>
+    Array.from({ length: 7 }, (_, j) => ajouterJours(lundi, (i - nombre + 1) * 7 + j)));
+}
+
+// Totaux d'un exercice par semaine et par jour :
+// [{ lundi, seances, quantite, charge, jours: [{ jour, seances, quantite, charge }] }]
+function bilanSemaines(passages, semaines) {
+  const additionner = (elements) => ({
+    seances: elements.reduce((total, e) => total + e.seances, 0),
+    quantite: elements.reduce((total, e) => total + e.quantite, 0),
+    charge: elements.reduce((total, e) => total + e.charge, 0),
+  });
+  return semaines.map((semaine) => {
+    const jours = semaine.map((jour) => ({
+      jour,
+      ...additionner(passages
+        .filter((passage) => avecSeries(passage) && passage.seance.date === jour)
+        .map((passage) => ({ seances: 1, ...passage.bilan }))),
+    }));
+    return { lundi: semaine[0], jours, ...additionner(jours) };
+  });
+}
+
 // -- Séries, supersets et EMOM ----------------------------------------------
 
 // Réunit les séries identiques qui se suivent : [{ serie, rangs: [0, 1, 2] }, …]
@@ -103,6 +236,16 @@ function formatQuantite(quantite, mesure) {
   return mesure === 'secondes' ? `${formatNombre(quantite)} s` : compter(quantite, 'rep');
 }
 
+// « 3 × 5 à 20 kg, 8 sans lest », « 3 × 40 s à 10 kg »
+function resumerSeries(series, mesure) {
+  return regrouperSeries(series).map(({ serie, rangs }) => {
+    const nombre = rangs.length > 1 ? `${rangs.length} × ` : '';
+    const quantite = formatNombre(quantiteSerie(serie)) + (mesure === 'secondes' ? ' s' : '');
+    const poids = serie.weight_kg > 0 ? `à ${formatKg(serie.weight_kg)}` : 'sans lest';
+    return `${nombre}${quantite} ${poids}`;
+  }).join(', ');
+}
+
 // « 5 séries · 25 reps · 525 kg · 21 kg par rep »
 function formatBilan(bilan, mesure) {
   const morceaux = [compter(bilan.series, 'série'), formatQuantite(bilan.quantite, mesure)];
@@ -135,9 +278,19 @@ function lireJour(jour) {
   return new Date(annee, mois - 1, numero, 12);
 }
 
+function ecrireJour(date) {
+  const deuxChiffres = (n) => String(n).padStart(2, '0');
+  return `${date.getFullYear()}-${deuxChiffres(date.getMonth() + 1)}-${deuxChiffres(date.getDate())}`;
+}
+
 // « 1 janvier » → « 1er janvier »
 function ecrirePremier(texte) {
   return texte.replace(/(^|\s)1(?=\s)/, '$11er');
+}
+
+// « 21 déc. », toujours sans l'année.
+function formatJourMois(jour) {
+  return ecrirePremier(lireJour(jour).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }));
 }
 
 // « 21 déc. », ou « 21 déc. 2025 » si ce n'est pas l'année en cours.

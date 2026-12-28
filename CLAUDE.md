@@ -9,11 +9,13 @@ Données et connexion : Supabase.
 - `index.html` : la page unique (connexion, navigation, pages)
 - `style.css` : tout le style, valeurs en variables CSS
 - `js/config.js` : URL et clé publishable de Supabase (publiques)
-- `js/calculs.js` : charges, regroupements, minutes d'EMOM, formats des nombres et des dates
+- `js/calculs.js` : charges, regroupements, semaines, graduations, minutes d'EMOM, formats des nombres et des dates
 - `js/demo.js` : séances inventées du mode démo
-- `js/donnees.js` : lecture des séances, dans la base ou dans la démo
+- `js/donnees.js` : lecture des séances, dans la base ou dans la démo, une fois par connexion et pour toutes les pages
 - `js/panneau.js` : panneau latéral, commun à toutes les pages
 - `js/seances.js` : liste des séances et détail d'une séance
+- `js/graphiques.js` : nuage de points, barres et calendrier d'un exercice, en SVG, avec leur bulle
+- `js/exercices.js` : liste des exercices et historique d'un exercice
 - `js/auth.js` : connexion, déconnexion, messages d'erreur, démarrage de l'app
 - `js/navigation.js` : pages et adresses `#exercices`, `#seances`, `#calendrier`
 - `supabase/schema.sql` : structure et sécurité de la base, à coller dans l'éditeur SQL de Supabase ; peut être relancé sans perte

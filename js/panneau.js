@@ -17,6 +17,17 @@ function ouvrirPanneau(contenu, nom, origine, surFermeture) {
   blocPanneau.focus({ preventScroll: true });
 }
 
+// Change le contenu sans fermer : la ligne d'origine reste sélectionnée.
+// defilement et focus servent à revenir là où on était. Renvoie le défilement quitté.
+function remplacerPanneau(contenu, nom, defilement = 0, focus = blocPanneau) {
+  const quitte = blocPanneau.scrollTop;
+  contenuPanneau.replaceChildren(contenu);
+  blocPanneau.setAttribute('aria-label', nom);
+  blocPanneau.scrollTop = defilement;
+  focus.focus({ preventScroll: true });
+  return quitte;
+}
+
 function fermerPanneau() {
   if (blocPanneau.hidden) return;
   let aRefocaliser = null;
